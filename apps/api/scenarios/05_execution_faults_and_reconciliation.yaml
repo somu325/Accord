@@ -1,0 +1,171 @@
+scenarios:
+  - id: SC-26
+    title: Depleted inventory before execution blocks writes with zero mockbiz mutations
+    category: execution_faults
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: deplete_inventory
+        item_id: ref-r410a
+      - kind: rest_execute
+        expect_status: 409
+    expected:
+      outcome: pending
+      final_state: authorized
+      expect_blocked_unposted: true
+
+  - id: SC-27
+    title: Connector timeout with commit_before_fault transitions to partially_failed then ops resumes cleanly
+    category: execution_faults
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: inject_fault
+        fault_endpoint: "POST /billing/items"
+        fault_mode: conflict
+        fault_count: 1
+        commit_before_fault: false
+      - kind: rest_execute
+        expect_status: 207
+      - kind: rest_resume
+        expect_status: 200
+    expected:
+      outcome: completed
+      final_state: posted
+      expect_review_required: true
+
+  - id: SC-28
+    title: Duplicate execute replay after posted is idempotent with no duplicate side effects
+    category: execution_faults
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 2 extra banquet units
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+      - kind: rest_execute
+        expect_status: 200
+    expected:
+      outcome: completed
+      final_state: posted
+      expect_agreement_check: true
+
+  - id: SC-29
+    title: Post-posting reconciliation flags invoiced_less_than_approved discrepancy
+    category: reconciliation
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+      - kind: rest_reconcile
+        simulate_complete: true
+        simulate_invoice_minor: 800000
+        expect_discrepancy_code: invoiced_less_than_approved
+    expected:
+      outcome: completed
+      final_state: invoiced
+      expect_agreement_check: true
+
+  - id: SC-30
+    title: Post-posting amendment creates new linked draft change while preserving posted history
+    category: reconciliation
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 2 extra banquet units
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+      - kind: rest_amend
+        expect_status: 201
+    expected:
+      outcome: pending
+      final_state: draft
+      expected_revision: 1

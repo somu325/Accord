@@ -1,0 +1,126 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Detect which apps exist yet, so the pipeline is green before Phase 0 lands
+  # and every job turns on automatically as soon as its app is created.
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.d.outputs.api }}
+      mockbiz: ${{ steps.d.outputs.mockbiz }}
+      web: ${{ steps.d.outputs.web }}
+      e2e: ${{ steps.d.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: |
+          echo "api=$([ -f apps/api/pyproject.toml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "mockbiz=$([ -f apps/mockbiz/pyproject.toml ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "web=$([ -f apps/web/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "e2e=$([ -f apps/web/playwright.config.ts ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  api:
+    needs: detect
+    if: needs.detect.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: cd apps/api && uv sync --frozen --all-groups
+      - run: make check-api
+      - name: Run evaluation scenarios
+        run: make scenarios
+      - name: Upload scenario report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenario-report
+          path: artifacts/scenarios/
+          if-no-files-found: ignore
+
+  mockbiz:
+    needs: detect
+    if: needs.detect.outputs.mockbiz == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: cd apps/mockbiz && uv sync --frozen --all-groups
+      - run: make check-mockbiz
+
+  web:
+    needs: detect
+    if: needs.detect.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable && cd apps/web && pnpm install --frozen-lockfile
+      - run: make check-web
+
+  contracts:
+    needs: detect
+    if: needs.detect.outputs.api == 'true' && needs.detect.outputs.mockbiz == 'true' && needs.detect.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          (cd apps/api && uv sync --frozen --all-groups)
+          (cd apps/mockbiz && uv sync --frozen --all-groups)
+          corepack enable && (cd apps/web && pnpm install --frozen-lockfile)
+      - run: make contracts-check
+
+  # Full system in Docker Compose: the same stack the owner runs with `make up`.
+  stack:
+    needs: detect
+    if: needs.detect.outputs.api == 'true' && needs.detect.outputs.mockbiz == 'true' && needs.detect.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ACCORD_ENV: dev
+      GEMINI_MODE: fake
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start stack
+        run: make up
+      - name: Smoke
+        run: make smoke
+      - name: Firestore-backed tests
+        run: make test-stack
+      - name: End-to-end (Playwright)
+        if: needs.detect.outputs.e2e == 'true'
+        run: make e2e
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs --no-color > artifacts-compose.log 2>&1 || true
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stack-artifacts
+          path: |
+            artifacts/
+            artifacts-compose.log
+          if-no-files-found: ignore
+      - name: Stop stack
+        if: always()
+        run: docker compose down --volumes

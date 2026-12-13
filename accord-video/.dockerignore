@@ -1,0 +1,5 @@
+node_modules/
+clips/*.webm
+out/*.mp4
+*.log
+.DS_Store

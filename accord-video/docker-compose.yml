@@ -1,0 +1,32 @@
+x-accord-video: &accord-video
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: accord-video:latest
+  init: true
+  ipc: host
+  shm_size: "2gb"
+  environment:
+    ACCORD_DEMO_URL: ${ACCORD_DEMO_URL:-https://accord-web-s26dta2zia-el.a.run.app}
+  volumes:
+    - ./clips:/app/clips
+    - ./out:/app/out
+
+services:
+  capture:
+    <<: *accord-video
+    command: ["npm", "run", "capture"]
+
+  render:
+    <<: *accord-video
+    command: ["npm", "run", "render"]
+
+  all:
+    <<: *accord-video
+    command: ["sh", "-c", "npm run capture && npm run render"]
+
+  studio:
+    <<: *accord-video
+    command: ["npm", "run", "studio", "--", "--port=3000"]
+    ports:
+      - "3000:3000"

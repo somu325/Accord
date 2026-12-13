@@ -1,0 +1,166 @@
+scenarios:
+  - id: SC-15
+    title: Mid-turn correction from 3 to 4 units before selection updates revision cleanly
+    category: corrections
+    language: en-IN
+    noise: shop_floor
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 3 extra units and gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: change to 4
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 2
+      expected_total_minor: 970000
+      expect_review_required: true
+      expect_agreement_check: true
+      expected_slots:
+        first_item_quantity: 4
+
+  - id: SC-16
+    title: Multiple successive corrections 2 -> 3 -> 4 produce revision 3
+    category: corrections
+    language: hi-en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: 2 extra banquet units add karo
+      - kind: voice_turn
+        text: haan
+      - kind: voice_turn
+        text: nahi 3 karo
+      - kind: voice_turn
+        text: revise to 4
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 3
+      expect_review_required: false
+      expect_agreement_check: true
+      expected_slots:
+        first_item_quantity: 4
+
+  - id: SC-17
+    title: Correction AFTER approval request invalidates prior approval and requires fresh sign-off
+    category: corrections
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 2 extra banquet units
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: voice_turn
+        text: no, make it 4
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 2
+      expect_review_required: false
+      expect_agreement_check: true
+      expected_slots:
+        first_item_quantity: 4
+
+  - id: SC-18
+    title: Barge-in interruption before proposal confirmation commits zero writes
+    category: interruptions
+    language: en-IN
+    noise: plant_room
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 3 extra units and gas top-up
+      - kind: voice_turn
+        text: interrupt
+    expected:
+      outcome: abandoned
+      final_state: null
+      expect_blocked_unposted: true
+
+  - id: SC-19
+    title: Interruption mid-flow after draft leaves revision intact and worker finishes cleanly
+    category: interruptions
+    language: hi-en-IN
+    noise: shop_floor
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 2 extra banquet units
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: stop talking
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 1
+      expect_agreement_check: true

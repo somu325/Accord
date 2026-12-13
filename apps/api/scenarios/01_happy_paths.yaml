@@ -1,0 +1,209 @@
+scenarios:
+  - id: SC-01
+    title: Demo story expedited 3-to-4 correction with mandatory HVAC review and dual approval
+    category: happy_path
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 3 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: no, make it 4
+      - kind: voice_turn
+        text: select expedited and read back
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+        recommendation: Use R-410A retrofit procedure and check seals
+        conditions: ["Replace oil and seals"]
+        evidence_refs: ["KN-001"]
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: rest_approval
+        actor: u_appr_meera
+        required_role: approver
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 2
+      expected_total_minor: 1150000
+      expect_review_required: true
+      expect_agreement_check: true
+      expected_slots:
+        first_item_rate_code: svc_extra_unit
+        first_item_quantity: 4
+        item_count: 2
+        requested_date: "2026-12-10"
+        substitution_from: R-22
+        substitution_to: R-410A
+
+  - id: SC-02
+    title: Standard option under 10k needs customer approval only after HVAC review
+    category: happy_path
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard and read back
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 1
+      expected_total_minor: 970000
+      expect_review_required: true
+      expect_agreement_check: true
+      expected_slots:
+        first_item_rate_code: svc_extra_unit
+        first_item_quantity: 4
+
+  - id: SC-03
+    title: Included filter cleaning is zero cost and executes without review or approval
+    category: happy_path
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: do filter clean on AC-03
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard and read back
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 1
+      expected_total_minor: 0
+      expect_review_required: false
+      expect_agreement_check: true
+      expected_slots:
+        first_item_rate_code: filter_clean
+        first_item_quantity: 1
+
+  - id: SC-04
+    title: Electrical socket installation on WO-2001 by Lakshmi with customer approval
+    category: happy_path
+    language: en-IN
+    noise: quiet
+    persona: u_worker_lakshmi
+    job_id: WO-2001
+    steps:
+      - kind: voice_turn
+        text: install 4 sockets in conference room on 12 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard and read back
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_greenleaf
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 1
+      expect_review_required: false
+      expect_agreement_check: true
+      expected_slots:
+        first_item_rate_code: socket_install
+        first_item_quantity: 4
+
+  - id: SC-05
+    title: Worker selects status quo option with zero incremental cost
+    category: happy_path
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 2 extra banquet units
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select status quo
+      - kind: voice_turn
+        text: go ahead
+    expected:
+      outcome: pending
+      final_state: authorized
+      expected_revision: 1
+      expected_total_minor: 0
+      expect_review_required: false
+
+  - id: SC-06
+    title: Extra banquet units without refrigerant swap skip specialist review
+    category: happy_path
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 2 extra banquet units
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 1
+      expect_review_required: false
+      expect_agreement_check: true
+      expected_slots:
+        first_item_rate_code: svc_extra_unit
+        first_item_quantity: 2

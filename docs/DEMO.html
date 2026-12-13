@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accord — demo run sheet</title>
+<style>
+  :root {
+    --paper: #f6f4ef; --ink: #16181d; --soft: #5b606b; --line: #e3dfd6;
+    --accent: #0f766e; --accent-soft: #e2f1ef; --warn: #b45309; --warn-soft: #fdf3e3;
+    --bad: #be123c; --bad-soft: #fde8ec; --expert: #6d28d9; --expert-soft: #f1ebfd;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 88px; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  code, .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: .88em; }
+  a { color: var(--accent); }
+
+  .bar { position: sticky; top: 0; z-index: 5; background: rgba(246,244,239,.92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar-in { max-width: 980px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px;
+    align-items: center; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 650; letter-spacing: -.01em; }
+  .logo svg { width: 26px; height: 26px; }
+  .timer { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .clock { font: 600 22px/1 ui-monospace, Consolas, monospace; min-width: 4.2ch; text-align: right; }
+  .scene-now { font-size: 13px; color: var(--soft); }
+  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; padding: 6px 14px; color: var(--ink); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 10px; }
+  .lede { color: var(--soft); max-width: 60ch; margin: 0 0 22px; }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; }
+  .card h2 { font-size: 18px; margin: 0 0 10px; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  .facts dt { color: var(--soft); }
+  .facts dd { margin: 0; }
+
+  ol.check { list-style: none; padding: 0; margin: 0; }
+  ol.check li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+  ol.check input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+  ol.check li.done span { color: var(--soft); text-decoration: line-through; }
+
+  .scene { margin-top: 26px; background: #fff; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+  .scene.done { opacity: .6; }
+  .scene-head { display: flex; gap: 14px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .num { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff;
+    display: grid; place-items: center; font-weight: 650; flex: none; }
+  .scene-head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  .when { font: 13px ui-monospace, Consolas, monospace; color: var(--soft); }
+  .who { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .scene-body { padding: 18px 22px 22px; display: grid; gap: 16px; }
+
+  .say { border-radius: 18px; background: var(--ink); color: #fff; padding: 16px 18px; }
+  .say .tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8fd3c9; font-weight: 700; }
+  .say p { margin: 6px 0 0; font-size: 17px; }
+  .narrate { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; font-style: italic; color: #2c3038; }
+  .narrate::before { content: "Narrate"; display: block; font-style: normal; font-size: 11px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+
+  .steps { margin: 0; padding-left: 0; list-style: none; counter-reset: s; }
+  .steps > li { counter-increment: s; position: relative; padding: 9px 0 9px 40px; border-top: 1px dashed var(--line); }
+  .steps > li:first-child { border-top: 0; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 26px; height: 26px;
+    border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; color: var(--soft); }
+  .btn { display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.bad { background: #fff; color: var(--bad); border: 1px solid #f5c2cd; }
+  .line { display: block; margin-top: 6px; background: var(--paper); border-radius: 12px; padding: 8px 12px; }
+  .line b { color: var(--accent); }
+  .copy { font-size: 12px; padding: 2px 10px; margin-left: 8px; vertical-align: 1px; }
+  .expect { background: var(--accent-soft); border-radius: 16px; padding: 12px 16px; }
+  .expect > b:first-child { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .fallback { background: var(--warn-soft); border-radius: 16px; padding: 12px 16px; font-size: 15px; }
+  .fallback > b:first-child { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--warn); }
+  .pill { display: inline-block; font-size: 13px; padding: 0 9px; border-radius: 999px; font-weight: 600; }
+  .pill.money { background: var(--accent-soft); color: var(--accent); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.expert { background: var(--expert-soft); color: var(--expert); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--soft); font-weight: 500; font-size: 13px; }
+  td.r, th.r { text-align: right; }
+  footer { margin-top: 40px; color: var(--soft); font-size: 14px; }
+
+  @media print {
+    .bar, .copy, button { display: none !important; }
+    body { background: #fff; }
+    .scene { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="logo" aria-label="Accord">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H14l-6 5v-5H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="#0f766e"/><path d="m10.5 14.5 3.5 3.5 7.5-7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Accord · demo run sheet
+    </div>
+    <div class="timer">
+      <span class="scene-now" id="sceneNow">Target 5:00</span>
+      <span class="clock" id="clock" aria-live="off">0:00</span>
+      <button class="primary" id="startBtn" type="button">Start</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <span class="eyebrow">Five-minute recording</span>
+  <h1>Say what changed. Accord gets it agreed.</h1>
+  <p class="lede">
+    One story, end to end: a technician on site says the customer wants more work. Accord turns it into a priced change,
+    gets an expert's OK and the right sign-offs, then posts it to the business systems. Nothing gets written until people have agreed.
+  </p>
+
+  <div class="grid2">
+    <section class="card" aria-labelledby="setup-h">
+      <h2 id="setup-h">Before you hit record</h2>
+      <ol class="check" data-store="setup">
+        <li><input type="checkbox" id="c1"><span><label for="c1">Reset the data: sign in as <b>somureddy@gmail.com</b> → <b>Profile</b> → <b>Live business systems</b> → <b>Reset workspace</b> → <span class="btn bad">Reset to empty</span>. Then <b>Profile</b> → <b>Switch account</b> and sign in as the next person. (To open every account to work already waiting instead, use <span class="btn ghost">Reset with starter tasks</span>.)</label></span></li>
+        <li><input type="checkbox" id="c2"><span><label for="c2">Use Chrome. Open the site once and allow the microphone for it.</label></span></li>
+        <li><input type="checkbox" id="c3"><span><label for="c3">Wear headphones, so Accord's voice doesn't feed back into the mic.</label></span></li>
+        <li><input type="checkbox" id="c4"><span><label for="c4">Record on a laptop (the app is one phone-width column in the middle of the window) or on a phone. Every person uses the same three tabs: <b>Profile</b> · <b>Home</b> (the mic and your task cards) · <b>Dashboard</b>.</label></span></li>
+        <li><input type="checkbox" id="c5"><span><label for="c5">Turn on Do Not Disturb, close other tabs, and zoom the browser to 100–110%.</label></span></li>
+        <li><input type="checkbox" id="c6"><span><label for="c6">Do one silent dry run, then reset again before the real take.</label></span></li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="facts-h">
+      <h2 id="facts-h">The story at a glance</h2>
+      <dl class="facts">
+        <dt>Site</dt><dd><a href="https://accord-web-s26dta2zia-el.a.run.app" target="_blank" rel="noopener">accord-web-s26dta2zia-el.a.run.app</a></dd>
+        <dt>Job</dt><dd><span class="mono">WO-1001</span> · Sunrise Hotel — HVAC Annual Maintenance</dd>
+        <dt>Change</dt><dd>4 extra units (AC-B1…B4) + gas top-up on AC-07, R-22 → R-410A, needed by 10 Dec</dd>
+        <dt>Price</dt><dd><span class="pill money">₹11,500 expedited</span> · ₹9,700 standard · ₹0 keep as agreed</dd>
+        <dt>Expert</dt><dd><span class="pill expert">R-22 → R-410A</span> needs an HVAC expert's OK</dd>
+        <dt>Sign-offs</dt><dd>Customer + business approver (over ₹10,000)</dd>
+        <dt>Blocked</dt><dd><span class="pill bad">Arjun's limit ₹3,000</span>, so the approval is refused</dd>
+      </dl>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px" aria-labelledby="cast-h">
+    <h2 id="cast-h">Cast: four accounts. Sign in with the email; after the first time each is one tap away under “Continue as”</h2>
+    <table>
+      <thead><tr><th>Person</th><th>Role</th><th>What they do</th></tr></thead>
+      <tbody>
+        <tr><td><b>Yogesh</b><br><small>yogesh@gmail.com</small></td><td>Worker</td><td>Says what changed, chooses an option, sends for sign-off, posts</td></tr>
+        <tr><td><b>Sunrise Hotel FM</b><br><small>sunrisehotel.fm@gmail.com</small></td><td>Client</td><td>Signs off the price and date</td></tr>
+        <tr><td><b>Ibrahim</b><br><small>ibrahim@gmail.com</small></td><td>Approver (also the expert)</td><td>Accepts the refrigerant swap, then approves the spend by saying “approve it” and tapping <i>Yes, approve</i></td></tr>
+        <tr><td><b>Somureddy</b><br><small>somureddy@gmail.com</small></td><td>Admin</td><td>Sees the business systems change, money and speed; resets the workspace</td></tr>
+        <tr><td><i>Arjun Rao</i><br><small>arjun@gmail.com</small></td><td>Junior approver</td><td>Tries to approve ₹11,500 and is blocked</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 1 -->
+  <section class="scene" id="s1" data-start="0" data-label="1 · The idea">
+    <div class="scene-head">
+      <span class="num">1</span><h2>The idea</h2><span class="when">0:00 – 0:20</span>
+      <span class="who">Welcome page</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li>Open the site. The sign-in screen says what Accord is in one line: <i>Say what changed. Accord gets it agreed.</i> Below it, everyone in the story: one app, one mic for all of them.</li>
+      </ol>
+      <p class="narrate">On site, scope changes get agreed in a hallway and lost by billing day. Accord lets the technician just say what changed.
+        It checks the agreement, gets the right people to agree, and only then touches the work order, stock, schedule and bill.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scene" id="s2" data-start="20" data-label="2 · Yogesh says it">
+    <div class="scene-head">
+      <span class="num">2</span><h2>Yogesh just says it</h2><span class="when">0:20 – 1:50</span>
+      <span class="who"><span class="avatar">Y</span>Yogesh</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li>Tap <b>Yogesh</b>. The home screen is the mic, already on job <b>WO-1001 · Sunrise Hotel</b>.</li>
+        <li>Tap <span class="btn">Start talking</span> → <span class="btn">I agree, start listening</span>. Wait for the orb to show it is listening.</li>
+        <li>Say:
+          <span class="line"><b>“</b>Customer wants three more units serviced in the banquet hall by the 10th, AC-B1, B2 and B3. Also the R-22 gas top-up on AC-07, swap it for R-410A.<b>”</b><button class="copy" type="button">Copy</button></span>
+          Accord asks <i>“Shall I open a change record…?”</i> It never creates anything without asking first.</li>
+        <li>Say: <span class="line"><b>“</b>Yes, open it.<b>”</b><button class="copy" type="button">Copy</button></span>
+          Accord opens the change (<b>version 1</b>), checks it against the agreement, and gives the price: standard about <b>₹7,900</b>.</li>
+        <li>Correct yourself: <span class="line"><b>“</b>No wait, make it four units. AC-B4 as well.<b>”</b><button class="copy" type="button">Copy</button></span>
+          It becomes <b>version 2</b>: standard <b>₹9,700</b>, expedited <b>₹11,500</b> by 10 Dec.</li>
+        <li>Say: <span class="line"><b>“</b>Go with expedited and read it back to me.<b>”</b><button class="copy" type="button">Copy</button></span>
+          Accord reads back the items, ₹11,500, 10 December, the expert review and both sign-offs.</li>
+        <li>Say: <span class="line"><b>“</b>Yes, that’s right, go ahead.<b>”</b><button class="copy" type="button">Copy</button></span>
+          The option is locked in and the refrigerant question goes to an expert. Tap <span class="btn">Stop</span>: the <i>Conversation saved</i> sheet appears → <span class="btn">Open the change</span>.</li>
+      </ol>
+      <div class="expect"><b>Talking tips</b>
+        Speak in short sentences and let Accord finish before you answer. The wording changes from take to take; the numbers don't.
+        If Accord asks a follow-up such as <i>how much gas?</i>, answer it plainly: <span class="line"><b>“</b>Just one gas top-up.<b>”</b><button class="copy" type="button">Copy</button></span></div>
+      <p class="narrate">Yogesh just talked. No forms. Prices come from the rate card, never from the AI. And when Yogesh changed three to four,
+        Accord made a new version instead of quietly editing the old one.</p>
+      <div class="fallback"><b>If the voice stumbles</b>
+        Type the same lines into <b>Type to Accord</b> → <span class="btn ghost">Send</span>. Or use the card's buttons:
+        <span class="btn ghost">Check against the agreement</span> → <span class="btn ghost">Choose expedited</span> → <span class="btn ghost">Yes, that’s right</span>.
+        No change yet? Use <span class="btn ghost">Write it instead</span>: <i>Service extra unit</i> × 4 (AC-B1, AC-B2, AC-B3, AC-B4), <span class="btn ghost">+ Add another item</span>
+        <i>Refrigerant gas top-up</i> × 1 (AC-07), Needed by 2026-12-10, Replace part R-22 with R-410A → <span class="btn">Save change</span>.</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scene" id="s3" data-start="110" data-label="3 · What Accord built">
+    <div class="scene-head">
+      <span class="num">3</span><h2>Show what Accord built</h2><span class="when">1:50 – 2:10</span>
+      <span class="who"><span class="avatar">Y</span>Yogesh</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li>On the change screen (<b>Next step</b> tab) the progress line is at <b>With an expert</b>. Show <b>What we heard</b> (4 × service extra unit, gas top-up, R-22 → R-410A, 10 Dec) and <i>Billable extra work</i>.</li>
+        <li>Tap the <span class="btn ghost">History</span> tab: version 1 is marked <i>superseded</i>, version 2 is current, and every step is in the timeline.</li>
+      </ol>
+      <p class="narrate">Nothing is agreed until the technician has heard exactly what they're agreeing to. Swapping R-22 for R-410A is a safety call, so it goes to a human expert, not the AI.</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scene" id="s4" data-start="130" data-label="4 · Expert">
+    <div class="scene-head">
+      <span class="num">4</span><h2>The expert decides</h2><span class="when">2:10 – 2:45</span>
+      <span class="who"><span class="avatar">I</span>Ibrahim</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li><b>Profile</b> → <b>Switch account</b> → <b>Ibrahim</b>. Home says <i>1 question needs you</i>. Tap the <b>hvac.refrigerant</b> card: <i>Can this go ahead as asked?</i></li>
+        <li>Show the reasons, <b>What the agreement says</b> and <b>Options on the table</b>.</li>
+        <li>Your recommendation: <span class="line">Feasible with a certified retrofit procedure.<button class="copy" type="button">Copy</button></span>
+            Conditions: <span class="line">Replace oil and seals before charging R-410A<button class="copy" type="button">Copy</button></span></li>
+        <li><span class="btn">Accept</span> → <span class="btn">Confirm decision</span>.</li>
+      </ol>
+      <div class="expect"><b>You should see</b> A big tick: <i>Accepted · Decision recorded under your name</i>, and what happens next. The expert only sees cases in their own field.</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scene" id="s5" data-start="165" data-label="5 · Send & blocked">
+    <div class="scene-head">
+      <span class="num">5</span><h2>Send for sign-off, and a blocked approval</h2><span class="when">2:45 – 3:20</span>
+      <span class="who"><span class="avatar">AR</span>Yogesh → Arjun</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li>Switch account to <b>Yogesh</b> → tap the current change (<i>Your next step: Send it for sign-off</i>) → <span class="btn">Send for sign-off</span>. The card says <i>Waiting for sign-off</i>.</li>
+        <li>Switch account to <b>Arjun Rao</b> (<b>Use another account</b> → arjun@gmail.com). Tap <b>Start talking</b> → agree, and ask: <span class="line"><b>“</b>What needs me today?<b>”</b><button class="copy" type="button">Copy</button></span>
+          Accord reads out the ₹11,500 sign-off. Tap <span class="btn">Stop</span> → <span class="btn ghost">Done</span>, then tap the <b>Sunrise Hotel</b> row → <span class="btn">Approve</span>.</li>
+      </ol>
+      <div class="expect"><b>You should see</b> A red banner: the amount is over Arjun's <b>approval limit</b> (₹3,000 against ₹11,500). Nothing changes.</div>
+      <p class="narrate">Authority is checked by the system, not by trust. A junior approver simply can't push through ₹11,500, and the attempt is recorded.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="scene" id="s6" data-start="200" data-label="6 · Two sign-offs">
+    <div class="scene-head">
+      <span class="num">6</span><h2>Customer and approver sign off</h2><span class="when">3:20 – 3:55</span>
+      <span class="who"><span class="avatar">SH</span>Client → Ibrahim</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li>Switch account to <b>Sunrise Hotel FM</b>. Home says <i>1 sign-off needs you</i>. Tap the row and read the screen: <i>Approve ₹11,500 for the expedited option, done by 2026-12-10?</i> → <span class="btn">Approve</span>.</li>
+        <li>Switch account to <b>Ibrahim</b> → tap <b>Start talking</b> → agree, and say: <span class="line"><b>“</b>Approve it.<b>”</b><button class="copy" type="button">Copy</button></span>
+          A popup slides up: <i>Approve this sign-off? ₹11,500</i>. Tap <span class="btn">Yes, approve</span>. Accord heard Ibrahim; only Ibrahim's tap records it.</li>
+      </ol>
+      <div class="expect"><b>You should see</b> A green tick, <i>Approved · Recorded under your name</i>, and Accord says what is still waiting. Yogesh's change is now authorized.</div>
+      <p class="narrate">Each sign-off is tied to this exact version and price. If anyone changes the scope now, these approvals are cancelled automatically.</p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="scene" id="s7" data-start="235" data-label="7 · Post">
+    <div class="scene-head">
+      <span class="num">7</span><h2>Post it — and prove it</h2><span class="when">3:55 – 4:30</span>
+      <span class="who"><span class="avatar">Y</span>Yogesh → Somureddy</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li>Switch account to <b>Yogesh</b> → tap the current change (<i>Post it to the systems</i>) → <span class="btn">Post change</span>.</li>
+        <li>Show <b>Posted and verified</b> and the four writes: inventory, schedule, work order, billing.</li>
+        <li>Switch account to <b>Somureddy</b> (admin) → <b>Live business systems</b> (bottom of home): work order WO-1001 now version 2, R-410A stock reserved, Yogesh's slot booked, a ₹11,500 billing draft.</li>
+      </ol>
+      <p class="narrate">Accord re-checks stock, schedule and approvals right before writing, and only calls it posted once every write has been read back. Billing is prepared, not charged.</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="scene" id="s8" data-start="270" data-label="8 · Operations">
+    <div class="scene-head">
+      <span class="num">8</span><h2>Operations view and close</h2><span class="when">4:30 – 5:00</span>
+      <span class="who"><span class="avatar">S</span>Somureddy</span>
+    </div>
+    <div class="scene-body">
+      <ol class="steps">
+        <li><b>Dashboard</b> tab → <span class="btn ghost">Changes</span> → tap the change: every version and the full timeline.</li>
+        <li><span class="btn ghost">Conversations</span>: Yogesh's and Arjun's talks with Accord, kept as transcripts. Tap one to read it.</li>
+        <li><span class="btn ghost">Money</span>: approved vs invoiced vs paid, then <b>Speed</b> (first-audio latency) below it.</li>
+      </ol>
+      <p class="narrate">From one sentence on site to a posted, approved, auditable change in a few minutes, with a person deciding at every step that matters. That's Accord.</p>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:26px" aria-labelledby="bonus-h">
+    <h2 id="bonus-h">Optional extra take: a change after sign-off</h2>
+    <p style="margin:0">After scene 6 and before posting: as Yogesh, tap <span class="btn ghost">Correct something</span>, change 4 to 5 → <span class="btn">Save correction</span>.
+      The sign-offs are cancelled and <span class="btn">Post change</span> disappears. That proves an approval can never cover a different version. Reset before your main take.</p>
+  </section>
+
+  <footer>
+    Between takes: sign in as Somureddy → Profile → Live business systems → Reset workspace → Reset to empty. Ticks and the timer are saved only in this browser.
+  </footer>
+</main>
+
+<script>
+  // Stopwatch that also highlights the scene you should be on.
+  const clock = document.getElementById("clock");
+  const startBtn = document.getElementById("startBtn");
+  const sceneNow = document.getElementById("sceneNow");
+  const scenes = [...document.querySelectorAll(".scene")];
+  let startedAt = null, elapsedBefore = 0, timer = null;
+
+  function seconds() { return elapsedBefore + (startedAt ? (Date.now() - startedAt) / 1000 : 0); }
+  function render() {
+    const s = Math.floor(seconds());
+    clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    clock.style.color = s > 300 ? "var(--bad)" : "";
+    let current = scenes[0];
+    for (const sc of scenes) if (s >= Number(sc.dataset.start)) current = sc;
+    sceneNow.textContent = startedAt || elapsedBefore ? "Now: " + current.dataset.label : "Target 5:00";
+  }
+  startBtn.addEventListener("click", () => {
+    if (startedAt) { elapsedBefore = seconds(); startedAt = null; clearInterval(timer); startBtn.textContent = "Resume"; }
+    else { startedAt = Date.now(); timer = setInterval(render, 250); startBtn.textContent = "Pause"; }
+    render();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    startedAt = null; elapsedBefore = 0; clearInterval(timer); startBtn.textContent = "Start"; render();
+  });
+
+  // Copy buttons copy the line they sit in.
+  for (const btn of document.querySelectorAll(".copy")) {
+    btn.addEventListener("click", async () => {
+      const text = btn.parentElement.textContent.replace("Copy", "").replace(/[“”]/g, "").trim();
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+      catch { btn.textContent = "Select & copy"; }
+      setTimeout(() => (btn.textContent = "Copy"), 1200);
+    });
+  }
+
+  // Setup checklist remembers its ticks.
+  const KEY = "accord-demo-setup";
+  const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+  for (const box of document.querySelectorAll("[data-store] input")) {
+    box.checked = Boolean(saved[box.id]);
+    box.closest("li").classList.toggle("done", box.checked);
+    box.addEventListener("change", () => {
+      saved[box.id] = box.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      box.closest("li").classList.toggle("done", box.checked);
+    });
+  }
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "accord-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright capture and Remotion render pipeline for the Accord 2.5-minute product demo video.",
+  "scripts": {
+    "capture": "tsx capture/record.ts",
+    "render": "npx remotion render film/src/index.ts AccordDemo out/accord-demo.mp4 --config=film/remotion.config.ts --public-dir=clips --concurrency=100% --x264-preset=veryfast --codec=h264 --pixel-format=yuv420p --crf=18",
+    "studio": "npx remotion studio film/src/index.ts --config=film/remotion.config.ts --public-dir=clips"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.290",
+    "@remotion/media-utils": "^4.0.290",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.290"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.1",
+    "playwright": "^1.51.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

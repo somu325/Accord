@@ -1,0 +1,229 @@
+{
+  "capturedAt": "2026-12-12T20:46:18.496Z",
+  "appUrl": "https://accord-web-s26dta2zia-el.a.run.app",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "title": "The idea",
+      "file": "s01-welcome.webm",
+      "targetDurationSec": 8,
+      "actualDurationSec": 19.08,
+      "segments": [
+        {
+          "startMs": 6681,
+          "endMs": 18171,
+          "persona": "Accord",
+          "role": "Voice-first change management"
+        }
+      ],
+      "waits": [],
+      "zooms": [],
+      "usedFallback": false
+    },
+    {
+      "id": "S02",
+      "title": "Ravi just says it",
+      "file": "s02-ravi-talks.webm",
+      "targetDurationSec": 45,
+      "actualDurationSec": 151.44,
+      "segments": [
+        {
+          "startMs": 8572,
+          "endMs": 150575,
+          "persona": "Ravi Kumar",
+          "role": "Worker"
+        }
+      ],
+      "waits": [
+        {
+          "startMs": 18200,
+          "endMs": 25908
+        },
+        {
+          "startMs": 31650,
+          "endMs": 45551
+        },
+        {
+          "startMs": 51553,
+          "endMs": 82833
+        },
+        {
+          "startMs": 89881,
+          "endMs": 107925
+        },
+        {
+          "startMs": 113949,
+          "endMs": 134053
+        }
+      ],
+      "zooms": [
+        {
+          "atMs": 84834,
+          "label": "₹11,500 expedited price reply"
+        }
+      ],
+      "usedFallback": false
+    },
+    {
+      "id": "S03",
+      "title": "The expert decides, by voice",
+      "file": "s03-meera-expert.webm",
+      "targetDurationSec": 15,
+      "actualDurationSec": 43.6,
+      "segments": [
+        {
+          "startMs": 8812,
+          "endMs": 42731,
+          "persona": "Meera Iyer",
+          "role": "Approver & expert"
+        }
+      ],
+      "waits": [
+        {
+          "startMs": 17237,
+          "endMs": 21644
+        },
+        {
+          "startMs": 25596,
+          "endMs": 29092
+        }
+      ],
+      "zooms": [
+        {
+          "atMs": 29092,
+          "label": "Confirm · Accept expert question popup"
+        }
+      ],
+      "usedFallback": false
+    },
+    {
+      "id": "S04",
+      "title": "Send for sign-off",
+      "file": "s04-send-signoff.webm",
+      "targetDurationSec": 8,
+      "actualDurationSec": 19.68,
+      "segments": [
+        {
+          "startMs": 9267,
+          "endMs": 18782,
+          "persona": "Ravi Kumar",
+          "role": "Worker"
+        }
+      ],
+      "waits": [],
+      "zooms": [],
+      "usedFallback": false
+    },
+    {
+      "id": "S05",
+      "title": "Ask, and be stopped",
+      "file": "s05-arjun-blocked.webm",
+      "targetDurationSec": 18,
+      "actualDurationSec": 39.44,
+      "segments": [
+        {
+          "startMs": 9327,
+          "endMs": 38513,
+          "persona": "Arjun Rao",
+          "role": "Junior approver · ₹3,000 limit"
+        }
+      ],
+      "waits": [
+        {
+          "startMs": 18508,
+          "endMs": 22520
+        }
+      ],
+      "zooms": [
+        {
+          "atMs": 35313,
+          "label": "Over approval limit red banner"
+        }
+      ],
+      "usedFallback": false
+    },
+    {
+      "id": "S06",
+      "title": "Two sign-offs",
+      "file": "s06-two-signoffs.webm",
+      "targetDurationSec": 18,
+      "actualDurationSec": 55.12,
+      "segments": [
+        {
+          "startMs": 7794,
+          "endMs": 19851,
+          "persona": "Sunrise Hotel FM",
+          "role": "Client"
+        },
+        {
+          "startMs": 23289,
+          "endMs": 54202,
+          "persona": "Meera Iyer",
+          "role": "Approver & expert"
+        }
+      ],
+      "waits": [
+        {
+          "startMs": 32801,
+          "endMs": 37766
+        },
+        {
+          "startMs": 41627,
+          "endMs": 46938
+        }
+      ],
+      "zooms": [
+        {
+          "atMs": 46938,
+          "label": "Approve this sign-off? ₹11,500 popup"
+        }
+      ],
+      "usedFallback": false
+    },
+    {
+      "id": "S07",
+      "title": "Post it",
+      "file": "s07-post-it.webm",
+      "targetDurationSec": 10,
+      "actualDurationSec": 21.76,
+      "segments": [
+        {
+          "startMs": 9212,
+          "endMs": 20856,
+          "persona": "Ravi Kumar",
+          "role": "Worker"
+        }
+      ],
+      "waits": [],
+      "zooms": [
+        {
+          "atMs": 17652,
+          "label": "Posted and verified + external references"
+        }
+      ],
+      "usedFallback": false
+    },
+    {
+      "id": "S08",
+      "title": "Proof for operations",
+      "file": "s08-ops-proof.webm",
+      "targetDurationSec": 20,
+      "actualDurationSec": 43.36,
+      "segments": [
+        {
+          "startMs": 7139,
+          "endMs": 42407,
+          "persona": "Admin",
+          "role": "Operations"
+        }
+      ],
+      "waits": [],
+      "zooms": [],
+      "usedFallback": false
+    }
+  ]
+}

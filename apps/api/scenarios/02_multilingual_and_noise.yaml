@@ -1,0 +1,254 @@
+scenarios:
+  - id: SC-07
+    title: Hinglish plant-room demo flow with 3-to-4 correction and expedited posting
+    category: multilingual
+    language: hi-en-IN
+    noise: plant_room
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: bhaiya 3 extra unit banquet hall aur R-22 gas top-up chahiye 10 December ko
+      - kind: voice_turn
+        text: haan
+      - kind: voice_turn
+        text: nahi 4 karo
+      - kind: voice_turn
+        text: expedited select karo
+      - kind: voice_turn
+        text: haan confirm
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: rest_approval
+        actor: u_appr_meera
+        required_role: approver
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 2
+      expected_total_minor: 1150000
+      expect_review_required: true
+      expect_agreement_check: true
+      expected_slots:
+        first_item_quantity: 4
+        requested_date: "2026-12-10"
+        substitution_from: R-22
+        substitution_to: R-410A
+
+  - id: SC-08
+    title: Hindi shop-floor standard option with R-22 top-up
+    category: multilingual
+    language: hi-IN
+    noise: shop_floor
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: 4 extra unit aur R-22 gas top-up 10 December
+      - kind: voice_turn
+        text: haan
+      - kind: voice_turn
+        text: standard
+      - kind: voice_turn
+        text: haan confirm
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 1
+      expected_total_minor: 970000
+      expect_review_required: true
+      expect_agreement_check: true
+
+  - id: SC-09
+    title: Hindi street-noise included filter clean
+    category: multilingual
+    language: hi-IN
+    noise: street
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: filter saaf karna hai AC-03 par
+      - kind: voice_turn
+        text: haan
+      - kind: voice_turn
+        text: standard
+      - kind: voice_turn
+        text: haan confirm
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_total_minor: 0
+      expect_review_required: false
+      expect_agreement_check: true
+
+  - id: SC-10
+    title: Telugu shop-floor socket installation by Lakshmi
+    category: multilingual
+    language: te-IN
+    noise: shop_floor
+    persona: u_worker_lakshmi
+    job_id: WO-2001
+    steps:
+      - kind: voice_turn
+        text: 3 socket pettali office lo 12 December ki
+      - kind: voice_turn
+        text: avunu
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: confirm
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_greenleaf
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expect_review_required: false
+      expect_agreement_check: true
+      expected_slots:
+        first_item_rate_code: socket_install
+        first_item_quantity: 3
+
+  - id: SC-11
+    title: Tenglish plant-room socket install with 2-to-5 mid-turn correction
+    category: multilingual
+    language: te-en-IN
+    noise: plant_room
+    persona: u_worker_lakshmi
+    job_id: WO-2001
+    steps:
+      - kind: voice_turn
+        text: 2 socket install cheyali room lo 12 December
+      - kind: voice_turn
+        text: avunu
+      - kind: voice_turn
+        text: no, make it 5
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_greenleaf
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_revision: 2
+      expect_review_required: false
+      expect_agreement_check: true
+      expected_slots:
+        first_item_rate_code: socket_install
+        first_item_quantity: 5
+
+  - id: SC-12
+    title: Hinglish street-noise 2 extra units without gas swap
+    category: multilingual
+    language: hi-en-IN
+    noise: street
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: 2 extra banquet unit add karo
+      - kind: voice_turn
+        text: haan
+      - kind: voice_turn
+        text: standard
+      - kind: voice_turn
+        text: confirm
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expect_review_required: false
+      expect_agreement_check: true
+
+  - id: SC-13
+    title: English plant-room 4 units plus gas standard option
+    category: multilingual
+    language: en-IN
+    noise: plant_room
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_total_minor: 970000
+      expect_review_required: true
+      expect_agreement_check: true
+
+  - id: SC-14
+    title: Telugu street-noise read-only agreement inquiry commits zero changes
+    category: multilingual
+    language: te-IN
+    noise: street
+    persona: u_worker_lakshmi
+    job_id: WO-2001
+    steps:
+      - kind: voice_turn
+        text: agreement clauses chupinchu
+    expected:
+      outcome: abandoned
+      final_state: null
+      expect_blocked_unposted: true

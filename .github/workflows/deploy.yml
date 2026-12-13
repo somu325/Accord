@@ -1,0 +1,65 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment ('demo' keeps dev-login restricted to allowlisted demo tenant; 'prod' requires an external IdP)"
+        required: true
+        default: "demo"
+        type: choice
+        options:
+          - demo
+          - prod
+      region:
+        description: "GCP Cloud Run & Artifact Registry region"
+        required: true
+        default: "asia-south1"
+        type: string
+      gemini_mode:
+        description: "Voice provider mode ('fake' or 'live')"
+        required: true
+        default: "fake"
+        type: choice
+        options:
+          - fake
+          - live
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  AR_REPO: ${{ vars.GCP_AR_REPO || 'accord' }}
+  REGION: ${{ inputs.region }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build, push and deploy (infra/deploy.sh)
+        env:
+          ACCORD_ENV: ${{ inputs.environment }}
+          GEMINI_MODE: ${{ inputs.gemini_mode }}
+          GEMINI_BACKEND: ${{ vars.GEMINI_BACKEND || 'vertex' }}
+          GEMINI_LIVE_MODEL: ${{ vars.GEMINI_LIVE_MODEL }}
+          API_FIRESTORE_DB: ${{ vars.API_FIRESTORE_DB || 'accord' }}
+          MOCKBIZ_FIRESTORE_DB: ${{ vars.MOCKBIZ_FIRESTORE_DB || 'mockbiz' }}
+          API_RUNTIME_SA: ${{ vars.API_RUNTIME_SA }}
+          MOCKBIZ_RUNTIME_SA: ${{ vars.MOCKBIZ_RUNTIME_SA }}
+        run: bash infra/deploy.sh

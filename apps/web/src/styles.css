@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/*
+ * Accord design tokens. Calm and plain: a warm grey canvas, white cards, the platform's own
+ * font, and one accent (teal = "agreed / go"). Colour is kept for meaning: amber = waiting on
+ * a person, violet = with an expert, rose = blocked.
+ */
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+
+  --color-canvas: #f4f4f1;
+  --color-paper: #f4f4f1;
+  --color-ink: #1c1c1e;
+  --color-ink-soft: #6c6c70;
+  --color-line: rgb(0 0 0 / 0.08);
+  --color-accent: #0f766e;
+  --color-accent-strong: #0b5c56;
+  --color-accent-soft: #e5f2ef;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-lift: 0 8px 28px rgb(0 0 0 / 0.12);
+
+  --animate-ripple: ripple 1.8s ease-out infinite;
+  --animate-screen-in: screen-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-pop: pop 0.4s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-sheet-up: sheet-up 0.38s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-fade-up: fade-up 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes screen-in {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes ripple {
+    0% {
+      transform: scale(1);
+      opacity: 0.35;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+}
+
+/* A white card on the canvas. */
+@utility card {
+  background-color: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.04),
+    0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* Anything that floats over content: sheets, dialogs. */
+@utility surface-raised {
+  background-color: #fff;
+  box-shadow:
+    0 -1px 0 rgb(0 0 0 / 0.04),
+    0 -8px 32px rgb(0 0 0 / 0.1);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-accent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

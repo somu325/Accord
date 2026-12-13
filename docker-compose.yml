@@ -1,0 +1,117 @@
+# Accord local / CI stack. One command: `make up` (or `docker compose up --build`).
+# Every value has a default, so a .env file is optional (see .env.example).
+name: accord
+
+x-python-common: &python-common
+  ACCORD_ENV: ${ACCORD_ENV:-dev}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  STORAGE_BACKEND: firestore
+  FIRESTORE_EMULATOR_HOST: firestore:8080
+  SEED_ON_STARTUP: ${SEED_ON_STARTUP:-true}
+
+services:
+  # Google Firestore emulator (in-memory; data resets when the container restarts).
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: ["gcloud", "emulators", "firestore", "start", "--host-port=0.0.0.0:8080"]
+    ports:
+      - "${FIRESTORE_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+
+  # Simulated business systems: work orders, inventory, schedule, billing.
+  mockbiz:
+    build:
+      context: ./apps/mockbiz
+      target: dev
+    environment:
+      <<: *python-common
+      GOOGLE_CLOUD_PROJECT: ${MOCKBIZ_GCP_PROJECT:-accord-mockbiz}
+      MOCKBIZ_FAULTS_ENABLED: ${MOCKBIZ_FAULTS_ENABLED:-true}
+    ports:
+      - "${MOCKBIZ_PORT:-8100}:8100"
+    volumes:
+      - ./apps/mockbiz:/app
+    depends_on:
+      firestore:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Accord workflow service (FastAPI): REST API + voice WebSocket bridge.
+  api:
+    build:
+      context: ./apps/api
+      target: dev
+    environment:
+      <<: *python-common
+      GOOGLE_CLOUD_PROJECT: ${GCP_PROJECT:-accord-local}
+      MOCKBIZ_URL: http://mockbiz:8100
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me}
+      APPROVAL_TTL_HOURS: ${APPROVAL_TTL_HOURS:-24}
+      VOICE_TICKET_TTL_SECONDS: ${VOICE_TICKET_TTL_SECONDS:-60}
+      GEMINI_MODE: ${GEMINI_MODE:-fake}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-}
+      DEMO_CLOCK_ANCHOR: ${DEMO_CLOCK_ANCHOR:-2026-12-04T04:30:00Z}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./apps/api:/app
+    depends_on:
+      firestore:
+        condition: service_healthy
+      mockbiz:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # React web app (Vite dev server). Proxies /api (HTTP + WebSocket) to the api service.
+  web:
+    build:
+      context: ./apps/web
+      target: dev
+    environment:
+      VITE_API_PROXY_TARGET: http://api:8000
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  # Playwright end-to-end tests. Only runs with: `make e2e`.
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: ./apps/web
+      target: e2e
+    environment:
+      E2E_BASE_URL: http://web:5173
+      CI: ${CI:-}
+    volumes:
+      - ./artifacts/e2e:/app/test-results
+    depends_on:
+      web:
+        condition: service_healthy

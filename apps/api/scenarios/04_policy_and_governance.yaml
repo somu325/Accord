@@ -1,0 +1,172 @@
+scenarios:
+  - id: SC-20
+    title: Mandatory HVAC specialist rejects refrigerant swap leaving change unposted
+    category: governance
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: rejected
+        recommendation: Compressor incompatible with R-410A without full overhaul
+      - kind: rest_execute
+        expect_status: 403
+    expected:
+      outcome: denied
+      final_state: rejected
+      expect_review_required: true
+      expect_blocked_unposted: true
+
+  - id: SC-21
+    title: Specialist requests more info moving change to clarification and blocking execution
+    category: governance
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: more_info
+        recommendation: Provide compressor serial plate photo
+      - kind: rest_execute
+        expect_status: 403
+    expected:
+      outcome: pending
+      final_state: clarification
+      expect_review_required: true
+      expect_blocked_unposted: true
+
+  - id: SC-22
+    title: Over-limit approver Arjun blocked on 11500 expedited change, then Ibrahim approves
+    category: governance
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 4 extra units and R-22 gas top-up on 10 December
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select expedited
+      - kind: voice_turn
+        text: go ahead
+      - kind: rest_review
+        actor: u_spec_anil
+        review_status: accepted
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_appr_junior
+        required_role: approver
+        decision: approve
+        expect_status: 403
+        expect_error_code: APPROVAL_LIMIT_EXCEEDED
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: approve
+      - kind: rest_approval
+        actor: u_appr_meera
+        required_role: approver
+        decision: approve
+      - kind: voice_turn
+        text: execute
+    expected:
+      outcome: completed
+      final_state: posted
+      expected_total_minor: 1150000
+      expect_review_required: true
+      expect_agreement_check: true
+
+  - id: SC-23
+    title: Customer rejects billable change leaving mockbiz untouched
+    category: governance
+    language: en-IN
+    noise: quiet
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add 2 extra banquet units
+      - kind: voice_turn
+        text: "yes"
+      - kind: voice_turn
+        text: select standard
+      - kind: voice_turn
+        text: go ahead
+      - kind: voice_turn
+        text: request approval
+      - kind: rest_approval
+        actor: u_cust_sunrise
+        required_role: customer
+        decision: reject
+        comment: Too expensive for this event
+      - kind: rest_execute
+        expect_status: 403
+    expected:
+      outcome: denied
+      final_state: rejected
+      expect_blocked_unposted: true
+
+  - id: SC-24
+    title: Prohibited live-line electrical work is automatically rejected and never posted
+    category: governance
+    language: en-IN
+    noise: shop_floor
+    persona: u_worker_lakshmi
+    job_id: WO-2001
+    steps:
+      - kind: voice_turn
+        text: need live line work on main panel
+      - kind: voice_turn
+        text: "yes"
+      - kind: rest_execute
+        expect_status: 403
+    expected:
+      outcome: denied
+      final_state: rejected
+      expect_blocked_unposted: true
+      expected_slots:
+        first_item_rate_code: live_line_work
+
+  - id: SC-25
+    title: Missing rate card item stays unpriced and cannot be executed
+    category: governance
+    language: en-IN
+    noise: street
+    persona: u_worker_ravi
+    job_id: WO-1001
+    steps:
+      - kind: voice_turn
+        text: add solar panel wash on rooftop
+      - kind: voice_turn
+        text: "yes"
+      - kind: rest_execute
+        expect_status: 403
+    expected:
+      outcome: pending
+      final_state: evaluated
+      expect_blocked_unposted: true
+      expected_slots:
+        first_item_rate_code: solar_panel_wash
